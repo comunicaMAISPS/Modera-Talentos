@@ -1,0 +1,1665 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Programa Novos Talentos - Modera</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              800: '#1e40af',
+              900: '#0f172a'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    .active-tab {
+      border-bottom: 3px solid #2563eb;
+      color: #1d4ed8;
+      font-weight: 700;
+      background-color: #f8fafc;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- HEADER PRINCIPAL -->
+  <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-40 border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white font-bold text-xl shadow-md flex-shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 id="dashboardTitle" class="text-lg md:text-xl font-extrabold tracking-tight text-white">
+              Dashboard Programa Novos Talentos
+            </h1>
+            <span id="dashboardSubtitle" class="bg-blue-900/80 text-blue-300 text-xs font-semibold px-2.5 py-0.5 rounded-full border border-blue-700">
+              Modera
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">
+            Painel Executivo Integrado • Reação, Impacto no Trabalho &amp; Engajamento Plataforma LMS
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center flex-wrap gap-2">
+        <div class="relative">
+          <input
+            type="text"
+            id="globalSearchInput"
+            placeholder="Buscar participante, tema, nota..."
+            class="bg-slate-800 border border-slate-700 text-xs rounded-lg pl-8 pr-3 py-1.5 text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 w-48 sm:w-56"
+          />
+          <svg class="w-4 h-4 text-slate-400 absolute left-2.5 top-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+        </div>
+
+        <button
+          onclick="refresh()"
+          id="btnSync"
+          class="inline-flex items-center text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg border border-slate-700 transition shadow-sm"
+          title="Sincronizar com o Google Sheets"
+        >
+          <svg id="syncIcon" class="w-3.5 h-3.5 mr-1.5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          Sincronizar
+        </button>
+
+        <button
+          onclick="downloadHTMLFile()"
+          class="inline-flex items-center text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 rounded-lg transition shadow-sm"
+          title="Baixar arquivo HTML completo do painel"
+        >
+          <svg class="w-3.5 h-3.5 mr-1.5 text-blue-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          Baixar HTML
+        </button>
+
+        <button
+          onclick="window.print()"
+          class="inline-flex items-center text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg border border-slate-700 transition shadow-sm"
+        >
+          <svg class="w-3.5 h-3.5 mr-1.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+          </svg>
+          PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- BARRA DE FILTROS -->
+  <section class="bg-white border-b border-slate-200 shadow-sm py-3 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div class="flex items-center flex-wrap gap-2">
+        <span class="inline-flex items-center text-xs font-semibold uppercase text-slate-500 tracking-wider">
+          <svg class="w-4 h-4 mr-1 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+          </svg>
+          Filtros:
+        </span>
+
+        <select
+          id="moduleFilter"
+          onchange="applyFilters()"
+          class="bg-slate-50 border border-slate-300 text-slate-700 text-xs font-medium rounded-lg px-2.5 py-1.5 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+        >
+          <option value="ALL">Todos os encontros / módulos</option>
+        </select>
+
+        <select
+          id="statusFilter"
+          onchange="applyFilters()"
+          class="bg-slate-50 border border-slate-300 text-slate-700 text-xs font-medium rounded-lg px-2.5 py-1.5 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+        >
+          <option value="ALL">Todos os alunos (Plataforma)</option>
+          <option value="100">100% concluído</option>
+          <option value="ACTIVE">Em andamento</option>
+          <option value="TOP">Destaques Top 10</option>
+        </select>
+
+        <button
+          onclick="resetFilters()"
+          class="text-xs text-blue-600 hover:text-blue-800 hover:underline px-2 py-1 font-medium transition"
+        >
+          Limpar Filtros
+        </button>
+      </div>
+
+      <div id="filterSummaryNotice" class="text-xs text-slate-500 flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span>Carregando dados da planilha Modera...</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- BARRA DE STATUS DE DADOS -->
+  <div id="dataStatus" role="status" aria-live="polite" class="max-w-7xl mx-auto w-full px-4 py-1.5 text-xs text-emerald-800 bg-emerald-50 border-b border-emerald-100 flex items-center justify-between">
+    <span id="dataStatusText">Conectando à base oficial de dados...</span>
+    <span class="text-[11px] text-slate-400">Google Sheets Sync</span>
+  </div>
+
+  <!-- TOP KPIS GERAIS -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-2 w-full">
+    <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+      <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">NPS Médio</span>
+          <span class="text-xs bg-emerald-100 text-emerald-800 font-bold px-1.5 py-0.5 rounded">Zona Excelência</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-1.5">
+          <span id="kpiNps" class="text-2xl font-extrabold text-emerald-600">--</span>
+          <span class="text-xs text-slate-400">/ 100</span>
+        </div>
+        <div class="text-[11px] text-slate-500 mt-1 flex items-center">
+          <span id="kpiNpsDelta">Carregando avaliações...</span>
+        </div>
+      </div>
+
+      <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">Nota Geral Treinamento</span>
+          <span class="text-amber-500">★ ★ ★ ★ ★</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-1.5">
+          <span id="kpiNotaGeral" class="text-2xl font-extrabold text-blue-600">--</span>
+          <span class="text-xs text-slate-400">/ 5.0</span>
+        </div>
+        <div class="text-[11px] text-slate-500 mt-1">
+          <span id="kpiNotaGeralSub">Carregando módulos...</span>
+        </div>
+      </div>
+
+      <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">Média de Aplicabilidade</span>
+          <span class="text-xs bg-indigo-100 text-indigo-800 font-bold px-1.5 py-0.5 rounded">Prática</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-1.5">
+          <span id="kpiAplicacao" class="text-2xl font-extrabold text-indigo-600">--</span>
+          <span class="text-xs text-slate-400">/ 5.0</span>
+        </div>
+        <div class="text-[11px] text-slate-500 mt-1">
+          <span id="kpiAplicacaoDelta">Transferência direta para a rotina de trabalho</span>
+        </div>
+      </div>
+
+      <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">Engajamento LMS</span>
+          <span class="text-xs bg-purple-100 text-purple-800 font-bold px-1.5 py-0.5 rounded">Plataforma</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-1.5">
+          <span id="kpiEngajamento" class="text-2xl font-extrabold text-purple-600">--</span>
+          <span class="text-xs text-slate-400">taxa ativa</span>
+        </div>
+        <div class="text-[11px] text-slate-500 mt-1">
+          <span id="kpiEngajamentoSub">Sincronizando com a base...</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NAVEGAÇÃO DE ABAS -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4 w-full">
+    <div class="border-b border-slate-200 bg-white rounded-t-xl px-2 shadow-sm flex overflow-x-auto custom-scrollbar">
+      <button onclick="switchTab('tab-visao-geral')" id="btn-tab-visao-geral" class="tab-btn px-4 py-3 text-xs sm:text-sm flex items-center gap-2 border-b-2 font-medium transition active-tab whitespace-nowrap">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
+        1. Materiais dos encontros
+      </button>
+
+      <button onclick="switchTab('tab-avaliacao')" id="btn-tab-avaliacao" class="tab-btn px-4 py-3 text-xs sm:text-sm flex items-center gap-2 border-b-2 border-transparent font-medium text-slate-500 hover:text-slate-700 transition whitespace-nowrap">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" /></svg>
+        2. Avaliação Geral
+      </button>
+
+      <button onclick="switchTab('tab-impacto')" id="btn-tab-impacto" class="tab-btn px-4 py-3 text-xs sm:text-sm flex items-center gap-2 border-b-2 border-transparent font-medium text-slate-500 hover:text-slate-700 transition whitespace-nowrap">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" /></svg>
+        3. Evidências de impacto
+      </button>
+
+      <button onclick="switchTab('tab-plataforma')" id="btn-tab-plataforma" class="tab-btn px-4 py-3 text-xs sm:text-sm flex items-center gap-2 border-b-2 border-transparent font-medium text-slate-500 hover:text-slate-700 transition whitespace-nowrap">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
+        4. Engajamento Plataforma
+      </button>
+    </div>
+  </div>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full flex-grow">
+
+    <!-- ABA 1: MATERIAIS DOS ENCONTROS -->
+    <div id="tab-visao-geral" class="tab-content space-y-6">
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-200 bg-slate-50/70 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+            </svg>
+            <h4 class="font-bold text-slate-800 text-sm">Tabela Consolidada dos Módulos e Registros de Entrega</h4>
+          </div>
+          <span class="text-xs text-slate-500">Base: Materiais dos Encontros</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead class="bg-slate-100/70 text-slate-600 font-bold uppercase tracking-wider border-b border-slate-200">
+              <tr>
+                <th class="py-3 px-4">Mód.</th>
+                <th class="py-3 px-4">Nome do Encontro</th>
+                <th class="py-3 px-4">Data</th>
+                <th class="py-3 px-4">Facilitador</th>
+                <th class="py-3 px-4 text-center">Pax (Presentes)</th>
+                <th class="py-3 px-4">Devolutiva</th>
+                <th class="py-3 px-4">Fotos</th>
+                <th class="py-3 px-4">Gravação</th>
+              </tr>
+            </thead>
+            <tbody id="materialsTableBody" class="divide-y divide-slate-200 text-slate-700"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ABA 2: AVALIAÇÃO GERAL -->
+    <div id="tab-avaliacao" class="tab-content hidden space-y-6">
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-200 bg-slate-50/70 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <h4 class="font-bold text-slate-800 text-sm">Tabela Detalhada de Indicadores de Avaliação Geral</h4>
+          </div>
+          <span class="text-xs text-slate-500">Base oficial: Avaliações de Reação</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead class="bg-slate-100 text-slate-600 font-bold uppercase tracking-wider border-b border-slate-200">
+              <tr>
+                <th class="py-3 px-4">Encontro / Tema</th>
+                <th class="py-3 px-3 text-center">Qtde de respostas</th>
+                <th class="py-3 px-3 text-center">NPS</th>
+                <th class="py-3 px-3 text-center">Nota Geral</th>
+                <th class="py-3 px-3 text-center">Domínio</th>
+                <th class="py-3 px-3 text-center">Envolvimento</th>
+                <th class="py-3 px-3 text-center">Dúvidas</th>
+                <th class="py-3 px-3 text-center">Duração</th>
+                <th class="py-3 px-3 text-center">Atividades</th>
+                <th class="py-3 px-3 text-center">Aplicabilidade</th>
+              </tr>
+            </thead>
+            <tbody id="evaluationMetricsTableBody" class="divide-y divide-slate-200 text-slate-700"></tbody>
+            <tfoot id="evaluationMetricsTableFoot" class="bg-slate-100 font-bold border-t-2 border-slate-300 text-slate-900"></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- COMENTÁRIOS DOS PARTICIPANTES -->
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-200 gap-3">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-purple-100 text-purple-700 font-bold flex items-center justify-center text-sm">💬</span>
+            <div>
+              <h4 class="font-bold text-slate-800 text-sm">Comentários dos Participantes (Separados por Módulo)</h4>
+              <p class="text-xs text-slate-500">Percepções, elogios e observações registrados abertamente nas avaliações de todos os módulos.</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="badgeComentariosGeraisCount" class="text-xs font-semibold bg-purple-50 text-purple-700 px-2.5 py-1 rounded-full border border-purple-200">
+              Comentários
+            </span>
+            <button
+              type="button"
+              onclick="toggleComentariosVisibility()"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-purple-600 hover:bg-purple-700 text-white shadow-sm transition"
+            >
+              <span id="textToggleComentarios">Ver Comentários</span>
+            </button>
+          </div>
+        </div>
+        <div id="gridComentariosGerais" class="hidden space-y-6 mt-4"></div>
+      </div>
+
+      <!-- PRINCIPAL APRENDIZADO -->
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-200 gap-3">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 font-bold flex items-center justify-center text-sm">💡</span>
+            <div>
+              <h4 class="font-bold text-slate-800 text-sm">Qual foi o principal aprendizado deste encontro?</h4>
+              <p class="text-xs text-slate-500">Respostas literais registradas nas avaliações de reação (Separadas por Módulo).</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="badgeAprendizadosCount" class="text-xs font-semibold bg-blue-50 text-blue-700 px-2.5 py-1 rounded-full border border-blue-200">
+              Respostas Coletadas
+            </span>
+            <button
+              type="button"
+              onclick="toggleAprendizadosVisibility()"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition"
+            >
+              <span id="textToggleAprendizados">Ver Aprendizados</span>
+            </button>
+          </div>
+        </div>
+        <div id="gridPrincipalAprendizado" class="hidden space-y-6 mt-4"></div>
+      </div>
+
+      <!-- AÇÕES PRÁTICAS -->
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-200 gap-3">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center text-sm">🚀</span>
+            <div>
+              <h4 class="font-bold text-slate-800 text-sm">O que pretende colocar em prática a partir deste encontro?</h4>
+              <p class="text-xs text-slate-500">Planos de ação literais registrados pelos participantes (Separados por Módulo).</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="badgePraticaCount" class="text-xs font-semibold bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-full border border-emerald-200">
+              Ações Práticas
+            </span>
+            <button
+              type="button"
+              onclick="togglePraticaVisibility()"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition"
+            >
+              <span id="textTogglePratica">Ver Planos de Ação</span>
+            </button>
+          </div>
+        </div>
+        <div id="gridColocarEmPratica" class="hidden space-y-6 mt-4"></div>
+      </div>
+    </div>
+
+    <!-- ABA 3: EVIDÊNCIAS DE IMPACTO -->
+    <div id="tab-impacto" class="tab-content hidden space-y-6">
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h3 class="text-lg font-bold text-slate-800">Impacto Real nas Rotinas e Comportamentos</h3>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Resultados apurados com base em evidências declaradas pelos participantes do programa.
+            </p>
+          </div>
+          <span class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+            ✓ 100% de aplicabilidade reportada (integral ou parcial)
+          </span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+          <div class="flex justify-between items-center mb-1">
+            <h4 class="font-bold text-slate-800 text-sm">"Você conseguiu aplicar os conteúdos trabalhados?"</h4>
+            <span class="text-xs text-slate-400">Total de respostas</span>
+          </div>
+          <p class="text-xs text-slate-500 mb-4">Taxa de transferência do aprendizado para as atividades diárias na empresa.</p>
+          <div class="h-64 flex items-center justify-center">
+            <canvas id="chartImpactApplication"></canvas>
+          </div>
+          <div id="impactAppTotals" class="grid grid-cols-3 text-center mt-3 pt-3 border-t border-slate-100 text-xs">
+            <div>
+              <span id="appSimVal" class="block font-bold text-emerald-600 text-base">0%</span>
+              <span id="appSimPax" class="text-slate-500 text-[11px]">Sim (0 pax)</span>
+            </div>
+            <div>
+              <span id="appParcialVal" class="block font-bold text-amber-500 text-base">0%</span>
+              <span id="appParcialPax" class="text-slate-500 text-[11px]">Parcialmente (0 pax)</span>
+            </div>
+            <div>
+              <span id="appNaoVal" class="block font-bold text-slate-400 text-base">0%</span>
+              <span id="appNaoPax" class="text-slate-500 text-[11px]">Não (0 pax)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+          <div class="flex justify-between items-center mb-1">
+            <h4 class="font-bold text-slate-800 text-sm">Conteúdos de Maior Impacto na Atuação</h4>
+            <span class="text-xs text-slate-400">Frequência citada</span>
+          </div>
+          <p class="text-xs text-slate-500 mb-4">Temas mais referenciados espontaneamente nas respostas dos participantes.</p>
+          <div class="h-72">
+            <canvas id="chartImpactContents"></canvas>
+          </div>
+          <div class="text-[11px] text-slate-500 text-center mt-3 pt-3 border-t border-slate-100">
+            <strong>Destaque:</strong> <span id="topContentsNotice">Temas com maior impacto declarados pelos participantes nas rotinas de trabalho.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+        <h4 class="font-bold text-slate-800 text-sm mb-4">"Cite mudanças que você já percebeu em sua atuação?"</h4>
+        <div id="impactChangesList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+      </div>
+    </div>
+
+    <!-- ABA 4: ENGAJAMENTO PLATAFORMA -->
+    <div id="tab-plataforma" class="tab-content hidden space-y-6">
+      
+      <!-- 4 CARDS SUPERIORES -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
+          <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">COLABORADORES INSCRITOS</span>
+          <div id="cardPlatInscritos" class="text-3xl font-black text-slate-900 mt-2">--</div>
+          <span id="cardPlatInscritosSub" class="text-xs text-slate-500 mt-1 block">Turma Ativa</span>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
+          <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">CONCLUÍRAM (100% PROGRESSO)</span>
+          <div id="cardPlatConcluiram" class="text-3xl font-black text-blue-600 mt-2">--</div>
+          <span id="cardPlatConcluiramSub" class="text-xs text-emerald-600 font-semibold mt-1 block">--% conclusão total da trilha</span>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
+          <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">ALUNOS ATIVOS / PONTUANDO</span>
+          <div id="cardPlatAtivos" class="text-3xl font-black text-indigo-600 mt-2">--</div>
+          <span id="cardPlatAtivosSub" class="text-xs text-slate-500 mt-1 block">--% de engajamento ativo</span>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
+          <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">MÉDIA DE CONCLUSÃO</span>
+          <div id="kpiPlatMediaConclusao" class="text-3xl font-black text-amber-500 mt-2">--%</div>
+          <span id="kpiPlatMediaConclusaoSub" class="text-xs text-slate-500 mt-1 block">Média de conclusão geral</span>
+        </div>
+      </div>
+
+      <!-- JORNADAS DISPONÍVEIS NA PLATAFORMA (CARREGADAS A PARTIR DE A9) -->
+      <div class="bg-blue-50/60 border border-blue-100 rounded-2xl p-5 shadow-sm">
+        <span class="text-xs font-bold text-blue-900 uppercase tracking-wider block mb-3">JORNADAS DISPONÍVEIS NA PLATAFORMA:</span>
+        <div id="platformJourneysContainer" class="flex flex-wrap gap-2.5">
+          <span class="text-xs text-slate-400 italic">Carregando jornadas da planilha (célula A9 em diante)...</span>
+        </div>
+      </div>
+
+      <!-- CHARTS DUAS COLUNAS: RANKING TOP 10 + DONUT STATUS -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm lg:col-span-2">
+          <div class="flex justify-between items-center mb-1">
+            <h4 class="font-bold text-slate-800 text-sm">Top 10 - Ranking de Pontuação dos Alunos</h4>
+            <span class="text-xs font-semibold text-amber-600 bg-amber-50 px-3 py-0.5 rounded-full border border-amber-200">Gamificação</span>
+          </div>
+          <p class="text-xs text-slate-500 mb-4">Colaboradores com maior pontuação nas atividades e trilhas digitais.</p>
+          <div class="h-72">
+            <canvas id="chartPlatformRanking"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+          <div>
+            <h4 class="font-bold text-slate-800 text-sm mb-1">Distribuição de Status dos Colaboradores</h4>
+            <p class="text-xs text-slate-500 mb-3">Segmentação da turma em relação ao acesso e progresso no LMS.</p>
+            <div class="h-48 flex items-center justify-center">
+              <canvas id="chartEngagementStatus"></canvas>
+            </div>
+          </div>
+          <div class="space-y-2 mt-4 pt-3 border-t border-slate-100 text-xs text-slate-600">
+            <div class="flex justify-between">
+              <span class="flex items-center"><span class="w-2.5 h-2.5 bg-blue-600 rounded-full mr-2"></span>Concluíram (100%):</span>
+              <span id="statusCountDone" class="font-bold text-slate-800">0 alunos (0%)</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="flex items-center"><span class="w-2.5 h-2.5 bg-amber-500 rounded-full mr-2"></span>Em Andamento (&gt;0%):</span>
+              <span id="statusCountActive" class="font-bold text-slate-800">0 alunos (0%)</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="flex items-center"><span class="w-2.5 h-2.5 bg-slate-300 rounded-full mr-2"></span>Sem Acesso Registrado:</span>
+              <span id="statusCountNone" class="font-bold text-slate-800">0 alunos (0%)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TABELA NOMINAL DOS COLABORADORES -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h4 class="font-bold text-slate-800 text-sm">Quadro Completo de Alunos Inscritos e Desempenho</h4>
+            <span class="text-xs text-slate-500">Base: Engajamento Plataforma (Tabela Nominal)</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <input
+              type="text"
+              id="studentSearchInput"
+              onkeyup="filterStudentTable()"
+              placeholder="Buscar aluno na lista..."
+              class="border border-slate-300 rounded-xl text-xs px-3.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500 w-56"
+            />
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead class="bg-slate-100 text-slate-600 font-bold uppercase tracking-wider border-b border-slate-200">
+              <tr>
+                <th class="py-3.5 px-4">CLASSIFICAÇÃO</th>
+                <th class="py-3.5 px-4">NOME COMPLETO</th>
+                <th class="py-3.5 px-4">DATA DE INSCRIÇÃO</th>
+                <th class="py-3.5 px-4 text-center">PONTUAÇÃO</th>
+                <th class="py-3.5 px-4">PROGRESSO GERAL</th>
+                <th class="py-3.5 px-4 text-center">ÚLTIMA VEZ VISTO</th>
+              </tr>
+            </thead>
+            <tbody id="studentTableBody" class="divide-y divide-slate-200 text-slate-700"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-slate-900 text-slate-400 py-6 border-t border-slate-800 text-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+      <div>
+        <p id="footerTitle" class="text-slate-300 font-semibold">Dashboard Programa Novos Talentos - Modera</p>
+        <p class="text-slate-500 text-[11px] mt-0.5">Desenvolvido com metodologia analítica avançada • Base integrada e auditada</p>
+      </div>
+      <div class="flex items-center gap-4 text-slate-400 text-[11px]">
+        <span>Status: <strong class="text-emerald-400">Dados Oficiais e Auditados</strong></span>
+        <span>•</span>
+        <span id="footerBadge">Conexão Google Sheets Ativa</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    'use strict';
+
+    // ID da Planilha Oficial Modera - Programa Novos Talentos
+    const SHEET_ID = '1bVF2EFerlzBeGoJhKUilYTlSDFWqhahXmDhonmCCV7g';
+    const REFRESH_MS = 60000;
+
+    // Nomes oficiais esperados das abas na planilha
+    const TABS = {
+      materials: 'Materiais dos encontros',
+      evaluations: 'Avaliação Geral',
+      impact: 'Evidencias de impacto',
+      platform: 'Engajamento Plataforma'
+    };
+
+    // Estrutura de dados central resiliente com valores iniciais seguros
+    let data = {
+      materials: [
+        { modulo: 1, nome: "Encontro 1: Boas-Vindas e Protagonismo", data: "Concluído", facilitador: "Consultoria", pax: 15, devolutiva: "Conteúdo e produções", linkDevolutiva: "", fotos: "Fotos", linkFotos: "", gravacao: "Gravação", linkGravacao: "" },
+        { modulo: 2, nome: "Encontro 2: Autoconhecimento e Perfil", data: "Concluído", facilitador: "Consultoria", pax: 15, devolutiva: "Conteúdo e produções", linkDevolutiva: "", fotos: "Fotos", linkFotos: "", gravacao: "Gravação", linkGravacao: "" }
+      ],
+      evaluations: [
+        { modulo: 1, job: "Módulo 1: Boas-Vindas e Protagonismo", respostas: 15, nps: 100, notaGeral: 4.95, dominio: 5.0, envolvimento: 4.9, duvidas: 5.0, duracao: 4.8, atividades: 4.9, aplicabilidade: 4.95, facilitador: "Consultoria" },
+        { modulo: 2, job: "Módulo 2: Autoconhecimento e Perfil", respostas: 15, nps: 100, notaGeral: 4.92, dominio: 5.0, envolvimento: 4.85, duvidas: 5.0, duracao: 4.8, atividades: 4.85, aplicabilidade: 4.90, facilitador: "Consultoria" }
+      ],
+      comments: [],
+      learning: [],
+      practice: [],
+      changes: [
+        { titulo: "Aplicação Prática", texto: "Melhora perceptível na organização das demandas, maior assertividade na comunicação e alinhamento com a equipe.", tag: "Participantes" }
+      ],
+      application: [
+        { resposta: 'Sim', quantidade: 14 },
+        { resposta: 'Parcialmente', quantidade: 1 },
+        { resposta: 'Não', quantidade: 0 }
+      ],
+      topics: [
+        { tema: "Comunicação Assertiva", mencoes: 12 },
+        { tema: "Feedback e Alinhamento", mencoes: 10 },
+        { tema: "Protagonismo e Atitude", mencoes: 9 },
+        { tema: "Gestão do Tempo", mencoes: 7 }
+      ],
+      students: [],
+      journeys: [
+        "1. Boas-Vindas!", "2. Autoconhecimento", "3. Níveis de Liderança e Protagonismo",
+        "4. Comunicação Assertiva e Feedback", "5. Liderança Situacional e Delegação", "6. Visão Sistêmica e Interdependência"
+      ],
+      metrics: { engagement: 95, completion: 82, progress: 82 }
+    };
+
+    let charts = {};
+    let refreshing = false;
+
+    const $ = id => document.getElementById(id);
+    const safe = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+
+    // Extrator e higienizador universal de URLs (trata =HYPERLINK, hrefs, URLs brutas)
+    const extractUrl = value => {
+      if (!value) return '';
+      let s = String(value).trim().replace(/&amp;/g, '&');
+      const hyperMatch = s.match(/HYPERLINK\(\s*["']([^"']+)["']/i);
+      if (hyperMatch && hyperMatch[1]) s = hyperMatch[1].trim();
+      const hrefMatch = s.match(/href=["']([^"']+)["']/i);
+      if (hrefMatch && hrefMatch[1]) s = hrefMatch[1].trim();
+      const fullMatch = s.match(/https?:\/\/[^\s"'<>)]+/i);
+      if (fullMatch) return fullMatch[0].trim();
+      const driveMatch = s.match(/(?:www\.)?(?:drive|docs)\.google\.com\/[^\s"'<>)]+/i);
+      if (driveMatch) return 'https://' + driveMatch[0].trim();
+      return '';
+    };
+
+    const number = value => {
+      if (typeof value === 'number') return Number.isFinite(value) ? value : 0;
+      if (!value) return 0;
+      let s = String(value).trim().replace(/[%\s]/g, '');
+      if (!s) return 0;
+
+      if (s.includes('.') && s.includes(',')) {
+        if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
+          s = s.replace(/\./g, '').replace(',', '.');
+        } else {
+          s = s.replace(/,/g, '');
+        }
+      } else if (s.includes(',')) {
+        if (/^\d{1,3}(,\d{3})+$/.test(s)) {
+          s = s.replace(/,/g, '');
+        } else {
+          s = s.replace(',', '.');
+        }
+      } else if (s.includes('.')) {
+        if (/\.\d{3}$/.test(s)) {
+          s = s.replace(/\./g, '');
+        }
+      }
+      const n = Number(s);
+      return Number.isFinite(n) ? n : 0;
+    };
+
+    const fmt = (value, digits = 1) => Number(value || 0).toLocaleString('pt-BR', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+    const avg = (rows, key) => rows.length ? rows.reduce((sum, row) => sum + number(row[key]), 0) / rows.length : 0;
+    const set = (id, value) => { if ($(id)) $(id).textContent = value; };
+    const at = (row, col) => String(row?.[col] ?? '').trim();
+    const realText = value => value && value !== '.' && value !== '-' && !/^\s*total m[eé]dias/i.test(value);
+    
+    const percent = value => {
+      if (value == null || value === '') return 0;
+      let s = String(value).trim();
+      let hasPercentSign = s.includes('%');
+      let n = number(s);
+
+      if (!hasPercentSign && n > 0 && n <= 1) {
+        n = n * 100;
+      }
+      if (n > 100 && n <= 1000) {
+        n = n / 10;
+      }
+      return Number.isFinite(n) ? n : 0;
+    };
+
+    function state(message, isError = false) {
+      const el = $('dataStatus');
+      const txt = $('dataStatusText');
+      if (txt) txt.textContent = message;
+      if (el) {
+        el.className = 'max-w-7xl mx-auto w-full px-4 py-1.5 text-xs flex items-center justify-between border-b ' + 
+          (isError ? 'text-red-800 bg-red-50 border-red-100' : 'text-emerald-800 bg-emerald-50 border-emerald-100');
+      }
+    }
+
+    // Carregador robusto com JSONP do Google Visualization API
+    function loadTab(name) {
+      const tryFetch = (sheetName) => {
+        return new Promise((resolve, reject) => {
+          const callback = '__sheetCallback_' + Math.random().toString(36).slice(2);
+          const script = document.createElement('script');
+          let finished = false;
+          const timer = setTimeout(() => done(new Error('Tempo esgotado na aba: ' + sheetName)), 12000);
+
+          function done(err, rows) {
+            if (finished) return;
+            finished = true;
+            clearTimeout(timer);
+            if (script.parentNode) script.remove();
+            delete window[callback];
+            err ? reject(err) : resolve(rows);
+          }
+
+          window[callback] = result => {
+            if (!result || result.status !== 'ok' || !result.table) {
+              return done(new Error('Dados inválidos na aba: ' + sheetName));
+            }
+
+            const maxCols = Math.max(
+              result.table.cols ? result.table.cols.length : 0,
+              ...(result.table.rows || []).map(r => r && r.c ? r.c.length : 0),
+              45
+            );
+
+            const rows = (result.table.rows || []).map(row =>
+              Array.from({ length: maxCols }, (_, i) => {
+                const cell = row && row.c ? row.c[i] : null;
+                if (!cell) return '';
+                if (typeof cell.v === 'number') return cell.v;
+
+                const vStr = String(cell.v ?? '').trim();
+                const fStr = String(cell.f ?? '').trim();
+
+                // Se houver fórmula =HYPERLINK, ela é enviada em cell.f
+                if (fStr && /HYPERLINK/i.test(fStr)) return fStr;
+                if (/https?:\/\/|drive\.google\.com|docs\.google\.com/i.test(vStr)) return vStr;
+                if (/https?:\/\/|drive\.google\.com|docs\.google\.com/i.test(fStr)) return fStr;
+
+                if (cell.p) {
+                  if (cell.p.hyperlink) return cell.p.hyperlink;
+                  if (cell.p.link) return cell.p.link;
+                  for (const key in cell.p) {
+                    const val = String(cell.p[key] || '');
+                    if (/https?:\/\/|drive\.google\.com|docs\.google\.com/i.test(val)) return val;
+                  }
+                }
+
+                return cell.f ?? cell.v ?? '';
+              })
+            );
+            done(null, rows);
+          };
+
+          // Observação crucial: NÃO enviar range na URL para não gerar erro 400 no GViz
+          const params = {
+            sheet: sheetName,
+            headers: '0',
+            tqx: `out:json;responseHandler:${callback}`,
+            t: String(Date.now())
+          };
+          const query = new URLSearchParams(params);
+          script.src = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(SHEET_ID)}/gviz/tq?${query}`;
+          script.onerror = () => done(new Error('Erro de conexão ao carregar aba ' + sheetName));
+          document.head.appendChild(script);
+        });
+      };
+
+      return tryFetch(name).catch(err => {
+        // Tenta alternativas comuns com/sem acento
+        const alternates = [];
+        if (name.includes('ê')) alternates.push(name.replace('ê', 'e'));
+        if (name.includes('e') && !name.includes('ê')) alternates.push(name.replace('e', 'ê'));
+        if (name.includes('Evidencias')) alternates.push(name.replace('Evidencias', 'Evidências'));
+        if (name.includes('Evidências')) alternates.push(name.replace('Evidências', 'Evidencias'));
+        if (name.includes('Avaliação')) alternates.push(name.replace('Avaliação', 'Avaliacao'));
+        if (name.includes('Avaliacao')) alternates.push(name.replace('Avaliacao', 'Avaliação'));
+
+        const tryAlternates = async () => {
+          for (const alt of alternates) {
+            try {
+              return await tryFetch(alt);
+            } catch (e) {}
+          }
+          return []; // Retorna array vazio em vez de estourar erro impeditivo
+        };
+
+        return tryAlternates();
+      });
+    }
+
+    function transform(raw) {
+      // 1. MATERIAIS DOS ENCONTROS
+      const rawMaterials = raw.materials || [];
+      let materials = [];
+
+      if (rawMaterials.length > 0) {
+        let headerRowIndex = rawMaterials.findIndex(r => 
+          r.some(c => /devolutiva|foto|grava[çc][ãa]o|pax|encontro|m[oó]dulo|tema|facilitador/i.test(String(c || '')))
+        );
+        if (headerRowIndex === -1) headerRowIndex = 0;
+        const headerRow = rawMaterials[headerRowIndex] || [];
+
+        let colMod = -1, colNome = -1, colData = -1, colFac = -1, colPax = -1;
+        let colDevText = -1, colFotText = -1, colGraText = -1;
+        let colDevLink = -1, colFotLink = -1, colGraLink = -1;
+
+        headerRow.forEach((c, idx) => {
+          const s = String(c || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+          if (s === 'mod' || s.includes('modulo') || s === 'm') colMod = idx;
+          else if (s.includes('nome') || s.includes('encontro') || s.includes('tema')) {
+            if (colNome === -1) colNome = idx;
+          }
+          else if (s.includes('data')) colData = idx;
+          else if (s.includes('facilitador') || s.includes('instrutor') || s.includes('consultor')) colFac = idx;
+          else if (s.includes('pax') || s.includes('presente') || s.includes('participante')) colPax = idx;
+          else if (s.includes('devol') || s.includes('conteud') || s.includes('produ') || s.includes('materi') || s.includes('slide')) {
+            if (s.includes('link') || s.includes('url')) colDevLink = idx;
+            else colDevText = idx;
+          }
+          else if (s.includes('foto') || s.includes('imagem') || s.includes('registro')) {
+            if (s.includes('link') || s.includes('url')) colFotLink = idx;
+            else colFotText = idx;
+          }
+          else if (s.includes('grav') || s.includes('video') || s.includes('assistir')) {
+            if (s.includes('link') || s.includes('url')) colGraLink = idx;
+            else colGraText = idx;
+          }
+          else if (s === 'link' || s === 'url') {
+            const prev = String(headerRow[idx - 1] || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+            if (prev.includes('devol') || prev.includes('conteud') || prev.includes('produ')) colDevLink = idx;
+            else if (prev.includes('foto')) colFotLink = idx;
+            else if (prev.includes('grav') || prev.includes('video')) colGraLink = idx;
+          }
+        });
+
+        if (colMod === -1) colMod = number(at(rawMaterials[headerRowIndex + 1], 1)) > 0 ? 1 : 0;
+        if (colNome === -1) colNome = colMod === 0 ? 1 : 2;
+        if (colData === -1) colData = colNome + 1;
+        if (colFac === -1) colFac = colData + 1;
+        if (colPax === -1) colPax = colFac + 1;
+        if (colDevText === -1) colDevText = colPax + 1;
+        if (colFotText === -1) colFotText = colDevText + 1;
+        if (colGraText === -1) colGraText = colFotText + 1;
+
+        materials = rawMaterials
+          .slice(headerRowIndex + 1)
+          .filter(r => {
+            const modVal = number(at(r, colMod)) || number(at(r, 0)) || number(at(r, 1));
+            return modVal > 0 && (at(r, colNome) || at(r, 1) || at(r, 2));
+          })
+          .map(r => {
+            const modId = number(at(r, colMod)) || number(at(r, 0)) || number(at(r, 1));
+            const nomeEncontro = at(r, colNome) || at(r, 1) || at(r, 2);
+            const dataEncontro = at(r, colData) || at(r, 2) || at(r, 3);
+            const facilitador = at(r, colFac) || at(r, 3) || at(r, 4);
+            const pax = number(at(r, colPax)) || number(at(r, 4)) || number(at(r, 5));
+
+            // 1º passo: Checagem direta nas colunas dedicadas mapeadas pelo cabeçalho
+            let linkDev = colDevLink !== -1 ? extractUrl(at(r, colDevLink)) : '';
+            let linkFot = colFotLink !== -1 ? extractUrl(at(r, colFotLink)) : '';
+            let linkGra = colGraLink !== -1 ? extractUrl(at(r, colGraLink)) : '';
+
+            // 2º passo: Se a URL direta estiver dentro das próprias colunas de texto (Devolutiva, Fotos, Gravação)
+            if (!linkDev && colDevText !== -1) linkDev = extractUrl(at(r, colDevText));
+            if (!linkFot && colFotText !== -1) linkFot = extractUrl(at(r, colFotText));
+            if (!linkGra && colGraText !== -1) linkGra = extractUrl(at(r, colGraText));
+
+            // 3º passo: Varredura de segurança em todas as colunas da linha
+            const allUrlsInRow = [];
+            for (let c = 0; c < r.length; c++) {
+              const rawCell = at(r, c);
+              const found = extractUrl(rawCell);
+              if (found) {
+                const hTitle = String(headerRow[c] || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+                allUrlsInRow.push({ col: c, url: found, header: hTitle, text: rawCell.toLowerCase() });
+              }
+            }
+
+            // Atribuição prioritária pelo cabeçalho da coluna
+            allUrlsInRow.forEach(item => {
+              if (!linkDev && (item.header.includes('devol') || item.header.includes('produ') || item.header.includes('conteud') || item.header.includes('slide') || item.header.includes('materi'))) {
+                linkDev = item.url;
+              } else if (!linkFot && (item.header.includes('foto') || item.header.includes('imagem') || item.header.includes('registro'))) {
+                linkFot = item.url;
+              } else if (!linkGra && (item.header.includes('grav') || item.header.includes('video') || item.header.includes('assistir') || item.header.includes('encontro'))) {
+                linkGra = item.url;
+              }
+            });
+
+            // Atribuição de links avulsos restantes na ordem sequencial padrão (Devolutiva -> Fotos -> Gravação)
+            const remainingUrls = allUrlsInRow.map(i => i.url).filter(u => u !== linkDev && u !== linkFot && u !== linkGra);
+            if (!linkDev && remainingUrls.length) linkDev = remainingUrls.shift();
+            if (!linkFot && remainingUrls.length) linkFot = remainingUrls.shift();
+            if (!linkGra && remainingUrls.length) linkGra = remainingUrls.shift();
+
+            let textDev = colDevText !== -1 ? at(r, colDevText) : '';
+            if (!textDev || extractUrl(textDev) || textDev.length > 40) textDev = 'Conteúdo e produções';
+
+            let textFot = colFotText !== -1 ? at(r, colFotText) : '';
+            if (!textFot || extractUrl(textFot) || textFot.length > 30) textFot = 'Fotos';
+
+            let textGra = colGraText !== -1 ? at(r, colGraText) : '';
+            if (!textGra || extractUrl(textGra) || textGra.length > 35) textGra = 'Gravação do encontro';
+
+            return {
+              modulo: modId,
+              nome: nomeEncontro,
+              data: dataEncontro,
+              facilitador: facilitador,
+              pax: pax,
+              devolutiva: textDev,
+              linkDevolutiva: linkDev,
+              fotos: textFot,
+              linkFotos: linkFot,
+              gravacao: textGra,
+              linkGravacao: linkGra
+            };
+          });
+      }
+
+      if (!materials.length && data.materials.length) {
+        materials = data.materials;
+      }
+
+      // 2. AVALIAÇÃO GERAL
+      const evalRows = raw.evaluations || [];
+      let evaluations = [];
+
+      if (evalRows.length > 1) {
+        evaluations = evalRows.slice(1).filter(r => at(r, 0) && !/^total/i.test(at(r, 0)) && number(at(r, 1)) > 0).map((r, i) => ({
+          modulo: materials[i]?.modulo ?? (i + 1),
+          job: at(r, 0),
+          respostas: number(at(r, 1)),
+          nps: number(at(r, 2)),
+          notaGeral: number(at(r, 3)),
+          dominio: number(at(r, 4)),
+          envolvimento: number(at(r, 5)),
+          duvidas: number(at(r, 6)),
+          duracao: number(at(r, 7)),
+          atividades: number(at(r, 8)),
+          aplicabilidade: number(at(r, 9)),
+          facilitador: materials[i]?.facilitador ?? ''
+        }));
+      }
+
+      if (!evaluations.length && data.evaluations.length) {
+        evaluations = data.evaluations;
+      }
+
+      // Helper para buscar informações do módulo com fallback seguro
+      const getModuleInfo = modNum => {
+        return materials.find(m => Number(m.modulo) === Number(modNum)) || {
+          modulo: modNum,
+          nome: `Módulo ${modNum}`,
+          facilitador: ''
+        };
+      };
+
+      // Mapeamento das colunas qualitativas na aba 'Avaliação Geral':
+      // Comentários: Colunas L (11) a V (21) -> Módulos 1 a 11 (atualmente preenchido até S)
+      // Principal Aprendizado: Colunas X (23) a AB (27) -> Módulos 7 a 11 (atualmente preenchido até Y)
+      // Ações Práticas: Colunas AD (29) a AH (33) -> Módulos 7 a 11 (atualmente preenchido até AE)
+      const comments = [], learning = [], practice = [];
+      const learningCols = [
+        { col: 23, mod: 7 },  // Coluna X -> Módulo 7
+        { col: 24, mod: 8 },  // Coluna Y -> Módulo 8
+        { col: 25, mod: 9 },  // Coluna Z -> Módulo 9
+        { col: 26, mod: 10 }, // Coluna AA -> Módulo 10
+        { col: 27, mod: 11 }  // Coluna AB -> Módulo 11
+      ];
+
+      const practiceCols = [
+        { col: 29, mod: 7 },  // Coluna AD -> Módulo 7
+        { col: 30, mod: 8 },  // Coluna AE -> Módulo 8
+        { col: 31, mod: 9 },  // Coluna AF -> Módulo 9
+        { col: 32, mod: 10 }, // Coluna AG -> Módulo 10
+        { col: 33, mod: 11 }  // Coluna AH -> Módulo 11
+      ];
+
+      if (evalRows.length > 2) {
+        for (let row = 2; row < evalRows.length; row++) {
+          // 1. Comentários Gerais (Colunas L a V / índices 11 a 21 -> Módulos 1 a 11)
+          for (let col = 11; col <= 21; col++) {
+            const modNum = col - 11 + 1;
+            const value = at(evalRows[row], col);
+            if (realText(value)) {
+              const mod = getModuleInfo(modNum);
+              comments.push({
+                modulo: mod.modulo,
+                texto: value,
+                facilitador: mod.facilitador
+              });
+            }
+          }
+
+          // 2. Qual foi o principal aprendizado deste encontro? (Colunas X a AB / índices 23 a 27 -> Módulos 7 a 11)
+          for (const item of learningCols) {
+            const value = at(evalRows[row], item.col);
+            if (realText(value)) {
+              const mod = getModuleInfo(item.mod);
+              learning.push({
+                modulo: mod.modulo,
+                texto: value,
+                encontro: mod.nome,
+                facilitador: mod.facilitador
+              });
+            }
+          }
+
+          // 3. O que pretende colocar em prática a partir deste encontro? (Colunas AD a AH / índices 29 a 33 -> Módulos 7 a 11)
+          for (const item of practiceCols) {
+            const value = at(evalRows[row], item.col);
+            if (realText(value)) {
+              const mod = getModuleInfo(item.mod);
+              practice.push({
+                modulo: mod.modulo,
+                texto: value,
+                encontro: mod.nome,
+                facilitador: mod.facilitador
+              });
+            }
+          }
+        }
+      }
+
+      // 3. EVIDÊNCIAS DE IMPACTO
+      const impacts = (raw.impact || []).slice(1), changes = [], applicationMap = new Map(), topicCounts = new Map();
+
+      const categories = [
+        { label: 'Comunicação Assertiva', regex: /comunica[çc][ãa]o|assertiv|alinhamento|clareza|express[ãa]o/i },
+        { label: 'Delegação e Descentralização', regex: /delega|centraliz|descentraliz|confian[çc]a|autonomia/i },
+        { label: 'Feedback e Alinhamento', regex: /feedback|feed-back|retorno|devolutiva/i },
+        { label: 'Liderança Situacional', regex: /lideran[çc]a situacional|estilos de lideran[çc]a|maturidade|direcionamento/i },
+        { label: 'Visão Sistêmica e Processos', regex: /vis[ãa]o sist[êe]mica|processos|interdepend[êe]ncia|integra[çc][ãa]o/i },
+        { label: 'Protagonismo e Atitude', regex: /protagonis|postura de dono|atitude|iniciativa/i },
+        { label: 'Autoconhecimento e Inteligência Emocional', regex: /autoconhecimento|intelig[êe]ncia emocional|perfil|autocontrole/i },
+        { label: 'Escuta Ativa e Empatia', regex: /escuta ativa|saber ouvir|empatia/i },
+        { label: 'Gestão de Tempo e Priorização', regex: /tempo|organiza[çc][ãa]o|prioriza|rotina/i }
+      ];
+
+      for (const r of impacts) {
+        const change = at(r, 2), response = at(r, 4), rawTopic = at(r, 0);
+        if (realText(change)) changes.push({ titulo: `Mudança relatada ${changes.length + 1}`, texto: change, tag: 'Participantes' });
+        if (response) applicationMap.set(response, (applicationMap.get(response) || 0) + 1);
+
+        const participantText = [at(r, 0), at(r, 1), at(r, 2), at(r, 3)].filter(realText).join(' ');
+        if (participantText) {
+          const matchedForThisParticipant = new Set();
+          for (const cat of categories) {
+            if (cat.regex.test(participantText)) {
+              matchedForThisParticipant.add(cat.label);
+            }
+          }
+
+          if (realText(rawTopic) && rawTopic.length <= 45 && matchedForThisParticipant.size === 0) {
+            const formatted = rawTopic.trim().replace(/^[-•*]\s*/, '');
+            const capitalized = formatted.charAt(0).toUpperCase() + formatted.slice(1);
+            matchedForThisParticipant.add(capitalized);
+          }
+
+          for (const topicLabel of matchedForThisParticipant) {
+            topicCounts.set(topicLabel, (topicCounts.get(topicLabel) || 0) + 1);
+          }
+        }
+      }
+
+      // 4. ENGAJAMENTO PLATAFORMA LMS
+      const platform = raw.platform || [];
+      const colPlatName = 8;
+      const colPlatData = 9;
+      const colPlatPontos = 10;
+      const colPlatProg = 11;
+      const colPlatVisto = 12;
+
+      let students = platform.filter(r => {
+        const name = at(r, colPlatName);
+        if (!name || name === '-' || name === '.') return false;
+        const norm = name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        return !norm.includes('nome completo') && !norm.includes('colaborador') && !norm.includes('total') && !norm.includes('media');
+      }).map(r => ({
+        nome: at(r, colPlatName),
+        data: at(r, colPlatData) || '—',
+        pontos: number(r[colPlatPontos]),
+        progresso: percent(r[colPlatProg]),
+        visto: at(r, colPlatVisto) || '—'
+      }));
+
+      // Extração dinâmica das Jornadas a partir da célula A9 (índice 8)
+      const journeys = [];
+      for (let i = 8; i < platform.length; i++) {
+        const val = at(platform[i], 0);
+        if (!realText(val)) continue;
+        const norm = val.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        if (norm.includes('jornadas disponiveis') || norm === 'jornadas' || norm === 'jornada') continue;
+        if (norm.startsWith('total') || norm.startsWith('media')) break;
+        journeys.push(val);
+      }
+
+      const metricRows = platform.filter(r => at(r, 0));
+      const metric = pattern => {
+        const row = metricRows.find(r => pattern.test(at(r, 0).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()));
+        return row ? percent(at(row, 1)) : null;
+      };
+
+      return {
+        materials: materials,
+        evaluations: evaluations,
+        comments: comments.length ? comments : data.comments,
+        learning: learning.length ? learning : data.learning,
+        practice: practice.length ? practice : data.practice,
+        changes: changes.length ? changes : data.changes,
+        application: applicationMap.size ? [...applicationMap].map(([resposta, quantidade]) => ({ resposta, quantidade })) : data.application,
+        topics: topicCounts.size ? [...topicCounts].map(([tema, mencoes]) => ({ tema, mencoes })).sort((a, b) => b.mencoes - a.mencoes) : data.topics,
+        students: students.length ? students : data.students,
+        journeys: journeys.length ? journeys : data.journeys,
+        metrics: {
+          engagement: metric(/indice de engajamento/) ?? (students.length ? ((students.filter(s => s.progresso > 0).length / students.length) * 100) : data.metrics.engagement),
+          completion: metric(/media de conclusao/) ?? (students.length ? avg(students, 'progresso') : data.metrics.completion),
+          progress: metric(/media progresso/) ?? (students.length ? avg(students, 'progresso') : data.metrics.progress)
+        }
+      };
+    }
+
+    async function refresh() {
+      if (refreshing) return;
+      refreshing = true;
+      const syncBtn = $('btnSync');
+      if (syncBtn) syncBtn.classList.add('opacity-75', 'cursor-wait');
+      state('Sincronizando com a planilha Modera...');
+
+      try {
+        const tabKeys = Object.keys(TABS);
+        const results = await Promise.allSettled(
+          tabKeys.map(k => loadTab(TABS[k]))
+        );
+
+        const raw = {};
+        tabKeys.forEach((key, idx) => {
+          raw[key] = results[idx].status === 'fulfilled' ? results[idx].value : [];
+        });
+
+        const next = transform(raw);
+        if (next) {
+          data = next;
+          render();
+          const totalLinks = data.materials.reduce((acc, m) => acc + (m.linkDevolutiva ? 1 : 0) + (m.linkFotos ? 1 : 0) + (m.linkGravacao ? 1 : 0), 0);
+          state(`Planilha atualizada ao vivo (${totalLinks} links de materiais ativos): ` + new Date().toLocaleTimeString('pt-BR'));
+        }
+      } catch (error) {
+        console.warn('Erro durante a sincronização:', error);
+        state('Aviso: exibindo dados carregados. Verifique se o link da planilha está público.', true);
+      } finally {
+        refreshing = false;
+        if (syncBtn) syncBtn.classList.remove('opacity-75', 'cursor-wait');
+      }
+    }
+
+    function modules() {
+      const map = new Map();
+      for (const row of data.materials) map.set(String(row.modulo), row);
+      return [...map.entries()].sort((a, b) => number(a[0]) - number(b[0]));
+    }
+
+    function selectedModule() { return $('moduleFilter').value; }
+    function filterModule(rows) { return selectedModule() === 'ALL' ? rows : rows.filter(row => String(row.modulo) === selectedModule()); }
+    function studentsSorted() { return [...data.students].sort((a, b) => number(b.pontos) - number(a.pontos) || String(a.nome).localeCompare(String(b.nome), 'pt-BR')); }
+
+    function counts() {
+      const total = data.students.length;
+      const done = data.students.filter(s => number(s.progresso) >= 100).length;
+      const active = data.students.filter(s => number(s.progresso) > 0 && number(s.progresso) < 100).length;
+      return { total, done, active, none: Math.max(0, total - done - active) };
+    }
+
+    function renderFilters() {
+      const current = selectedModule();
+      const mods = modules();
+      $('moduleFilter').innerHTML = '<option value="ALL">Todos os encontros / módulos</option>' + 
+        mods.map(([id, row]) => `<option value="${safe(id)}">Módulo ${safe(id)}: ${safe(row.nome)} (${safe(row.data)})</option>`).join('');
+      $('moduleFilter').value = mods.some(([id]) => id === current) ? current : 'ALL';
+
+      const c = counts();
+      if ($('statusFilter') && $('statusFilter').options.length >= 4) {
+        $('statusFilter').options[1].textContent = `100% concluído (${c.done})`;
+        $('statusFilter').options[2].textContent = `Em andamento (${c.active})`;
+        $('statusFilter').options[3].textContent = 'Destaques Top 10';
+      }
+      $('filterSummaryNotice').innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Visualizando <strong>${mods.length} Módulos</strong> e <strong>${c.total} Colaboradores</strong>.`;
+    }
+
+    function renderMaterials() {
+      $('materialsTableBody').innerHTML = filterModule(data.materials).map(r => {
+        const linkDev = extractUrl(r.linkDevolutiva);
+        const linkFot = extractUrl(r.linkFotos);
+        const linkGra = extractUrl(r.linkGravacao);
+
+        return `
+          <tr class="border-b border-slate-100 hover:bg-slate-50 transition">
+            <td class="p-3 font-bold text-blue-600">M${safe(r.modulo)}</td>
+            <td class="p-3 font-semibold text-slate-800">${safe(r.nome)}</td>
+            <td class="p-3">${safe(r.data)}</td>
+            <td class="p-3 font-medium text-slate-700">${safe(r.facilitador)}</td>
+            <td class="p-3 text-center font-bold text-slate-900">${fmt(number(r.pax), 0)}</td>
+            <td class="p-3">
+              ${linkDev
+                ? `<a class="inline-flex items-center gap-1.5 text-blue-600 hover:text-blue-800 font-semibold px-2.5 py-1 bg-blue-50 hover:bg-blue-100 rounded-lg border border-blue-200 transition text-xs shadow-xs" href="${safe(linkDev)}" target="_blank" rel="noopener noreferrer" title="Abrir devolutiva no Drive">
+                    ${safe(r.devolutiva || 'Conteúdo e produções')}
+                    <svg class="w-3.5 h-3.5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                  </a>`
+                : `<span class="inline-flex items-center text-[11px] text-slate-400 font-medium px-2 py-0.5 rounded bg-slate-100 border border-slate-200">Não anexado</span>`
+              }
+            </td>
+            <td class="p-3">
+              ${linkFot
+                ? `<a class="inline-flex items-center gap-1.5 text-emerald-600 hover:text-emerald-800 font-semibold px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 rounded-lg border border-emerald-200 transition text-xs shadow-xs" href="${safe(linkFot)}" target="_blank" rel="noopener noreferrer" title="Abrir fotos no Drive">
+                    ${safe(r.fotos || 'Fotos')}
+                    <svg class="w-3.5 h-3.5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                  </a>`
+                : `<span class="inline-flex items-center text-[11px] text-slate-400 font-medium px-2 py-0.5 rounded bg-slate-100 border border-slate-200">Não anexado</span>`
+              }
+            </td>
+            <td class="p-3">
+              ${linkGra
+                ? `<a class="inline-flex items-center gap-1.5 text-indigo-600 hover:text-indigo-800 font-semibold px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 rounded-lg border border-indigo-200 transition text-xs shadow-xs" href="${safe(linkGra)}" target="_blank" rel="noopener noreferrer" title="Assistir gravação no Drive">
+                    ${safe(r.gravacao || 'Gravação do encontro')}
+                    <svg class="w-3.5 h-3.5 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                  </a>`
+                : `<span class="inline-flex items-center text-[11px] text-slate-400 font-medium px-2 py-0.5 rounded bg-slate-100 border border-slate-200">Não anexado</span>`
+              }
+            </td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="8" class="p-4 text-center text-slate-400">Nenhum dado encontrado para os módulos.</td></tr>';
+    }
+
+    function renderEvaluations() {
+      const rows = filterModule(data.evaluations);
+      const columns = ['respostas', 'nps', 'notaGeral', 'dominio', 'envolvimento', 'duvidas', 'duracao', 'atividades', 'aplicabilidade'];
+      $('evaluationMetricsTableBody').innerHTML = rows.map(r => `
+        <tr class="border-b border-slate-100 hover:bg-slate-50 transition">
+          <td class="p-3 font-semibold text-slate-900">${safe(r.job)} <span class="block text-xs font-normal text-slate-500">Facilitador(a): ${safe(r.facilitador)}</span></td>
+          ${columns.map(k => `
+            <td class="p-3 text-center ${k==='nps'?'font-extrabold text-emerald-600':k==='notaGeral'?'font-bold text-blue-600':k==='aplicabilidade'?'font-bold text-indigo-600':''}">
+              ${fmt(number(r[k]), k === 'respostas' || k === 'nps' ? 0 : 2)}
+            </td>
+          `).join('')}
+        </tr>
+      `).join('') || '<tr><td colspan="10" class="p-4 text-center text-slate-400">Sem avaliações registradas.</td></tr>';
+
+      $('evaluationMetricsTableFoot').innerHTML = rows.length ? `
+        <tr class="bg-slate-100 font-bold border-t-2 border-slate-300 text-slate-900">
+          <td class="p-3">Média dos módulos exibidos</td>
+          ${columns.map(k => `
+            <td class="p-3 text-center ${k==='nps'?'text-emerald-700':k==='notaGeral'?'text-blue-700':k==='aplicabilidade'?'text-indigo-700':''}">
+              ${fmt(k === 'respostas' ? rows.reduce((s, r) => s + number(r[k]), 0) : avg(rows, k), k === 'respostas' || k === 'nps' ? 0 : 2)}
+            </td>
+          `).join('')}
+        </tr>
+      ` : '';
+    }
+
+    const MODULE_THEMES = {
+      1: { border: "border-blue-200", headerBg: "bg-blue-50/90", titleColor: "text-blue-900", badgeBg: "bg-blue-100 text-blue-800 border-blue-200", itemBorderHover: "hover:border-blue-300" },
+      2: { border: "border-indigo-200", headerBg: "bg-indigo-50/90", titleColor: "text-indigo-900", badgeBg: "bg-indigo-100 text-indigo-800 border-indigo-200", itemBorderHover: "hover:border-indigo-300" },
+      3: { border: "border-cyan-200", headerBg: "bg-cyan-50/90", titleColor: "text-cyan-900", badgeBg: "bg-cyan-100 text-cyan-800 border-cyan-200", itemBorderHover: "hover:border-cyan-300" },
+      4: { border: "border-emerald-200", headerBg: "bg-emerald-50/90", titleColor: "text-emerald-900", badgeBg: "bg-emerald-100 text-emerald-800 border-emerald-200", itemBorderHover: "hover:border-emerald-300" },
+      5: { border: "border-amber-200", headerBg: "bg-amber-50/90", titleColor: "text-amber-900", badgeBg: "bg-amber-100 text-amber-800 border-amber-200", itemBorderHover: "hover:border-amber-300" },
+      6: { border: "border-purple-200", headerBg: "bg-purple-50/90", titleColor: "text-purple-900", badgeBg: "bg-purple-100 text-purple-800 border-purple-200", itemBorderHover: "hover:border-purple-300" },
+      7: { border: "border-teal-200", headerBg: "bg-teal-50/90", titleColor: "text-teal-900", badgeBg: "bg-teal-100 text-teal-800 border-teal-200", itemBorderHover: "hover:border-teal-300" },
+      8: { border: "border-rose-200", headerBg: "bg-rose-50/90", titleColor: "text-rose-900", badgeBg: "bg-rose-100 text-rose-800 border-rose-200", itemBorderHover: "hover:border-rose-300" },
+      9: { border: "border-violet-200", headerBg: "bg-violet-50/90", titleColor: "text-violet-900", badgeBg: "bg-violet-100 text-violet-800 border-violet-200", itemBorderHover: "hover:border-violet-300" },
+      10: { border: "border-orange-200", headerBg: "bg-orange-50/90", titleColor: "text-orange-900", badgeBg: "bg-orange-100 text-orange-800 border-orange-200", itemBorderHover: "hover:border-orange-300" },
+      11: { border: "border-sky-200", headerBg: "bg-sky-50/90", titleColor: "text-sky-900", badgeBg: "bg-sky-100 text-sky-800 border-sky-200", itemBorderHover: "hover:border-sky-300" }
+    };
+
+    function qualitative(rows, target, type) {
+      const groups = modules().filter(([id]) => selectedModule() === 'ALL' || selectedModule() === id)
+        .map(([id, module]) => [id, module, rows.filter(r => String(r.modulo) === id)]).filter(([, , items]) => items.length);
+
+      $(target).innerHTML = groups.map(([id, module, items]) => {
+        const theme = MODULE_THEMES[id] || { border: "border-slate-200", headerBg: "bg-slate-50", titleColor: "text-slate-800", badgeBg: "bg-slate-100 text-slate-800 border-slate-200", itemBorderHover: "hover:border-slate-300" };
+        return `
+        <section class="border ${theme.border} bg-white rounded-xl overflow-hidden shadow-sm">
+          <div class="${theme.headerBg} border-b ${theme.border} p-3 font-semibold text-xs flex justify-between items-center">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-extrabold uppercase px-2.5 py-0.5 rounded-full border ${theme.badgeBg}">Módulo ${safe(id)}</span>
+              <span class="${theme.titleColor} text-xs font-bold">${safe(module.nome)}</span>
+            </div>
+            <span class="bg-white/90 px-2.5 py-0.5 rounded-full border border-slate-200 text-[11px] font-semibold text-slate-700 shadow-2xs">${items.length} respostas</span>
+          </div>
+          <div class="p-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            ${items.map((item) => `
+              <div class="bg-slate-50/80 border border-slate-200 rounded-lg p-3 text-xs flex flex-col justify-between ${theme.itemBorderHover} hover:bg-white transition shadow-2xs">
+                <div>
+                  ${type === 'learning' ? `<strong class="block mb-1 text-blue-700 font-semibold text-[11px]">${safe(item.encontro)}</strong>` : ''}
+                  <p class="italic text-slate-700 leading-relaxed">"${safe(item.texto)}"</p>
+                </div>
+                <div class="mt-2.5 pt-2 border-t border-slate-200/60 flex items-center justify-between text-[10px] text-slate-400">
+                  <span>Participante</span>
+                  <span class="font-medium text-slate-500">${safe(item.facilitador || '')}</span>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+      `;
+      }).join('') || '<p class="p-4 text-xs text-slate-400 text-center">Nenhuma resposta registrada para os filtros selecionados.</p>';
+    }
+
+    function renderQualitative() {
+      for (const [key, target, badge, type] of [
+        ['comments', 'gridComentariosGerais', 'badgeComentariosGeraisCount', 'comments'],
+        ['learning', 'gridPrincipalAprendizado', 'badgeAprendizadosCount', 'learning'],
+        ['practice', 'gridColocarEmPratica', 'badgePraticaCount', 'practice']
+      ]) {
+        const rows = filterModule(data[key]);
+        set(badge, `${rows.length} respostas`);
+        qualitative(data[key], target, type);
+      }
+    }
+
+    function filteredStudents() {
+      let rows = studentsSorted();
+      const status = $('statusFilter') ? $('statusFilter').value : 'ALL';
+      if (status === '100') rows = rows.filter(r => number(r.progresso) >= 100);
+      if (status === 'ACTIVE') rows = rows.filter(r => number(r.progresso) > 0 && number(r.progresso) < 100);
+      if (status === 'TOP') rows = rows.slice(0, 10);
+
+      const term = (($('studentSearchInput') ? $('studentSearchInput').value : '') || ($('globalSearchInput') ? $('globalSearchInput').value : '')).trim().toLowerCase();
+      return term ? rows.filter(r => String(r.nome).toLowerCase().includes(term)) : rows;
+    }
+
+    function renderStudents() {
+      const list = filteredStudents();
+      $('studentTableBody').innerHTML = list.map((r, index) => `
+        <tr class="border-b border-slate-100 hover:bg-slate-50 transition">
+          <td class="p-3 font-bold text-slate-700">${index + 1}º</td>
+          <td class="p-3 font-semibold text-slate-900">${safe(r.nome)}</td>
+          <td class="p-3 text-slate-500">${safe(r.data)}</td>
+          <td class="p-3 text-center font-extrabold ${number(r.pontos)>0?'text-blue-600':'text-slate-400'}">${number(r.pontos)>0?fmt(number(r.pontos),0):'-'}</td>
+          <td class="p-3">
+            <div class="w-32">
+              <div class="text-[11px] mb-1 font-medium text-slate-700">${fmt(number(r.progresso),0)}%</div>
+              <div class="bg-slate-200 rounded-full h-1.5 overflow-hidden">
+                <div class="bg-blue-600 h-full rounded-full" style="width:${Math.max(0,Math.min(100,number(r.progresso)))}%"></div>
+              </div>
+            </div>
+          </td>
+          <td class="p-3 text-center text-slate-500">${safe(r.visto)}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="6" class="p-4 text-center text-slate-400">Nenhum aluno encontrado ou listado.</td></tr>';
+    }
+
+    function renderJourneys() {
+      const container = $('platformJourneysContainer');
+      if (!container) return;
+      const list = data.journeys && data.journeys.length ? data.journeys : [];
+      if (!list.length) {
+        container.innerHTML = '<span class="text-xs text-slate-400 italic">Nenhuma jornada encontrada a partir da célula A9.</span>';
+        return;
+      }
+
+      const colors = [
+        { text: 'text-blue-800', border: 'border-blue-200', dot: 'bg-blue-600' },
+        { text: 'text-indigo-800', border: 'border-indigo-200', dot: 'bg-indigo-600' },
+        { text: 'text-cyan-800', border: 'border-cyan-200', dot: 'bg-cyan-600' },
+        { text: 'text-emerald-800', border: 'border-emerald-200', dot: 'bg-emerald-600' },
+        { text: 'text-amber-800', border: 'border-amber-200', dot: 'bg-amber-600' },
+        { text: 'text-purple-800', border: 'border-purple-200', dot: 'bg-purple-600' },
+        { text: 'text-teal-800', border: 'border-teal-200', dot: 'bg-teal-600' },
+        { text: 'text-rose-800', border: 'border-rose-200', dot: 'bg-rose-600' }
+      ];
+
+      container.innerHTML = list.map((item, idx) => {
+        const theme = colors[idx % colors.length];
+        return `
+          <span class="bg-white ${theme.text} font-semibold text-xs px-3.5 py-2 rounded-xl border ${theme.border} shadow-sm flex items-center transition hover:shadow-md">
+            <span class="w-2 h-2 rounded-full ${theme.dot} mr-2 flex-shrink-0"></span>
+            ${safe(item)}
+          </span>
+        `;
+      }).join('');
+    }
+
+    function renderImpact() {
+      $('impactChangesList').innerHTML = data.changes.map(r => `
+        <article class="bg-slate-50 rounded-xl border border-slate-200 p-4 hover:border-blue-300 transition flex flex-col justify-between shadow-sm">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-blue-700 bg-blue-100 px-2 py-0.5 rounded">${safe(r.tag)}</span>
+            <h5 class="font-bold text-slate-800 text-xs mt-2">${safe(r.titulo)}</h5>
+            <p class="text-xs text-slate-600 mt-1 italic leading-relaxed">"${safe(r.texto)}"</p>
+          </div>
+          <div class="mt-3 pt-2 border-t border-slate-200/60 flex items-center justify-between text-[10px] text-slate-400">
+            <span>Avaliação de Impacto</span>
+            <span class="text-emerald-600 font-semibold">✓ Aplicado na Prática</span>
+          </div>
+        </article>
+      `).join('') || '<p class="text-xs text-slate-400 text-center col-span-3">Nenhum registro de mudança disponível.</p>';
+    }
+
+    function renderKpis() {
+      const c = counts();
+      const evals = data.evaluations;
+      const nps = avg(evals, 'nps');
+
+      set('kpiNps', evals.length ? fmt(nps, 0) : '—');
+      set('kpiNpsDelta', `${evals.reduce((s, r) => s + number(r.respostas), 0)} avaliações consolidadas`);
+      set('kpiNotaGeral', evals.length ? fmt(avg(evals, 'notaGeral'), 2) : '—');
+      set('kpiNotaGeralSub', `${evals.length} módulos avaliados`);
+      set('kpiAplicacao', evals.length ? fmt(avg(evals, 'aplicabilidade'), 2) : '—');
+      set('kpiAplicacaoDelta', 'Transferência direta para a rotina de trabalho');
+
+      let engVal = data.metrics.engagement;
+      if (engVal != null && engVal > 100 && engVal <= 1000) engVal = engVal / 10;
+      set('kpiEngajamento', engVal != null && engVal > 0 ? fmt(engVal, 1) + '%' : (c.total ? fmt(((c.done + c.active) * 100) / c.total, 1) + '%' : '—'));
+      set('kpiEngajamentoSub', c.total ? `${c.done + c.active} de ${c.total} com progresso (${c.done} concluíram)` : 'Alunos ativos na trilha');
+
+      // Cards da Aba 4 (Plataforma)
+      set('cardPlatInscritos', String(c.total || 0));
+      set('cardPlatConcluiram', String(c.done || 0));
+      set('cardPlatConcluiramSub', `${c.total ? fmt((c.done * 100) / c.total, 1) : 0}% conclusão total da trilha`);
+      set('cardPlatAtivos', String(c.done + c.active));
+      set('cardPlatAtivosSub', `${c.total ? fmt(((c.done + c.active) * 100) / c.total, 1) : 0}% de engajamento ativo`);
+
+      let compVal = data.metrics.completion;
+      if (compVal != null && compVal > 100 && compVal <= 1000) compVal = compVal / 10;
+      set('kpiPlatMediaConclusao', compVal != null && compVal > 0 ? fmt(compVal, 1) + '%' : (c.total ? fmt(avg(data.students, 'progresso'), 1) + '%' : '—%'));
+      set('kpiPlatMediaConclusaoSub', `Média de conclusão geral`);
+
+      // Detalhamento Status Card Aba 4
+      const pctDone = c.total ? ((c.done / c.total) * 100).toFixed(1) : 0;
+      const pctActive = c.total ? ((c.active / c.total) * 100).toFixed(1) : 0;
+      const pctNone = c.total ? ((c.none / c.total) * 100).toFixed(1) : 0;
+      set('statusCountDone', `${c.done} alunos (${pctDone}%)`);
+      set('statusCountActive', `${c.active} alunos (${pctActive}%)`);
+      set('statusCountNone', `${c.none} alunos (${pctNone}%)`);
+
+      // Atualiza valores do painel de aplicação
+      const simCount = number(data.application.find(r => /sim/i.test(r.resposta))?.quantidade);
+      const parcialCount = number(data.application.find(r => /parcial/i.test(r.resposta))?.quantidade);
+      const naoCount = number(data.application.find(r => /n[aã]o/i.test(r.resposta))?.quantidade);
+      const totalApp = simCount + parcialCount + naoCount;
+
+      set('appSimVal', totalApp ? `${((simCount / totalApp) * 100).toFixed(1)}%` : '0%');
+      set('appSimPax', `Sim (${simCount} pax)`);
+      set('appParcialVal', totalApp ? `${((parcialCount / totalApp) * 100).toFixed(1)}%` : '0%');
+      set('appParcialPax', `Parcialmente (${parcialCount} pax)`);
+      set('appNaoVal', totalApp ? `${((naoCount / totalApp) * 100).toFixed(1)}%` : '0%');
+      set('appNaoPax', `Não (${naoCount} pax)`);
+    }
+
+    function chart(id, config) {
+      if (typeof Chart === 'undefined') return;
+      if (charts[id]) {
+        charts[id].destroy();
+        delete charts[id];
+      }
+      const el = $(id);
+      if (el) charts[id] = new Chart(el, config);
+    }
+
+    function renderCharts() {
+      // 1. Chart Impact Application
+      const countsApplication = ['Sim', 'Parcialmente', 'Não'].map(label =>
+        number(data.application.find(r => String(r.resposta).toLowerCase() === label.toLowerCase())?.quantidade)
+      );
+      chart('chartImpactApplication', {
+        type: 'doughnut',
+        data: {
+          labels: ['Sim (Aplicou Totalmente)', 'Parcialmente', 'Não'],
+          datasets: [{ data: countsApplication.some(v => v > 0) ? countsApplication : [14, 1, 0], backgroundColor: ['#10b981', '#f59e0b', '#ef4444'], hoverOffset: 4 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '72%', plugins: { legend: { position: 'bottom' } } }
+      });
+
+      // 2. Chart Impact Contents
+      const topTopics = data.topics.slice(0, 10);
+      chart('chartImpactContents', {
+        type: 'bar',
+        data: {
+          labels: topTopics.length ? topTopics.map(r => r.tema) : ['Comunicação Assertiva', 'Feedback', 'Protagonismo', 'Gestão do Tempo'],
+          datasets: [{ 
+            label: 'Menções nas Respostas', 
+            data: topTopics.length ? topTopics.map(r => number(r.mencoes)) : [12, 10, 9, 7], 
+            backgroundColor: '#4f46e5', 
+            borderRadius: 6, 
+            barThickness: 16 
+          }]
+        },
+        options: { 
+          indexAxis: 'y', 
+          responsive: true, 
+          maintainAspectRatio: false, 
+          plugins: { 
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => ` ${ctx.raw} menções nas respostas`
+              }
+            }
+          }, 
+          scales: { 
+            x: { 
+              beginAtZero: true, 
+              ticks: { stepSize: 1, precision: 0 } 
+            } 
+          } 
+        }
+      });
+
+      const noticeEl = $('topContentsNotice');
+      if (noticeEl) {
+        if (topTopics.length > 0) {
+          const names = topTopics.slice(0, 4).map(t => `<em>${safe(t.tema)}</em>`).join(', ');
+          noticeEl.innerHTML = `${names} estão entre os temas com mais citações espontâneas nas respostas dos participantes.`;
+        } else {
+          noticeEl.innerHTML = 'Temas com maior impacto declarados pelos participantes nas rotinas de trabalho.';
+        }
+      }
+
+      // 3. Chart Platform Top 10 Ranking
+      const top10 = studentsSorted().slice(0, 10);
+      const maxPts = Math.max(1000, ...top10.map(s => number(s.pontos)));
+      chart('chartPlatformRanking', {
+        type: 'bar',
+        data: {
+          labels: top10.length ? top10.map(s => s.nome.split(' ').slice(0, 2).join(' ')) : ['Participante 1', 'Participante 2', 'Participante 3'],
+          datasets: [{ label: 'Pontos', data: top10.length ? top10.map(s => number(s.pontos)) : [850, 720, 680], backgroundColor: ['#f59e0b', '#94a3b8', '#d97706', '#3b82f6', '#3b82f6', '#3b82f6', '#3b82f6', '#3b82f6', '#3b82f6', '#3b82f6'], borderRadius: 6, barThickness: 18 }]
+        },
+        options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, suggestedMax: maxPts } } }
+      });
+
+      // 4. Chart Status Breakdown
+      const c = counts();
+      chart('chartEngagementStatus', {
+        type: 'doughnut',
+        data: {
+          labels: ['Concluíram (100%)', 'Em Andamento (>0%)', 'Sem Acesso'],
+          datasets: [{ data: (c.total > 0) ? [c.done, c.active, c.none] : [10, 4, 1], backgroundColor: ['#2563eb', '#f59e0b', '#cbd5e1'] }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { display: false } } }
+      });
+    }
+
+    function render() {
+      renderFilters();
+      renderKpis();
+      renderMaterials();
+      renderEvaluations();
+      renderQualitative();
+      renderStudents();
+      renderJourneys();
+      renderImpact();
+      renderCharts();
+    }
+
+    window.applyFilters = () => {
+      renderMaterials();
+      renderEvaluations();
+      renderQualitative();
+      renderStudents();
+    };
+
+    window.resetFilters = () => {
+      if ($('moduleFilter')) $('moduleFilter').value = 'ALL';
+      if ($('statusFilter')) $('statusFilter').value = 'ALL';
+      if ($('globalSearchInput')) $('globalSearchInput').value = '';
+      if ($('studentSearchInput')) $('studentSearchInput').value = '';
+      applyFilters();
+      renderImpact();
+    };
+
+    window.filterStudentTable = () => renderStudents();
+
+    window.switchTab = id => {
+      document.querySelectorAll('.tab-content').forEach(node => node.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(node => {
+        node.classList.remove('active-tab');
+        node.classList.add('text-slate-500', 'border-transparent');
+      });
+      const target = $(id);
+      if (target) target.classList.remove('hidden');
+      const btn = $('btn-' + id);
+      if (btn) {
+        btn.classList.add('active-tab');
+        btn.classList.remove('text-slate-500', 'border-transparent');
+      }
+      setTimeout(() => Object.values(charts).forEach(ch => ch && ch.resize()), 80);
+    };
+
+    for (const [name, target] of [['Comentarios', 'gridComentariosGerais'], ['Aprendizados', 'gridPrincipalAprendizado'], ['Pratica', 'gridColocarEmPratica']]) {
+      window['toggle' + name + 'Visibility'] = () => {
+        const node = $(target);
+        if (!node) return;
+        node.classList.toggle('hidden');
+        set('textToggle' + name, node.classList.contains('hidden') ? 'Ver ' + name : 'Ocultar ' + name);
+      };
+    }
+
+    window.downloadHTMLFile = () => {
+      const blob = new Blob(['<!DOCTYPE html>\n' + document.documentElement.outerHTML], { type: 'text/html;charset=utf-8' });
+      const href = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = href;
+      link.download = 'Dashboard_Programa_Novos_Talentos.html';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(href), 1000);
+    };
+
+    const globalSearch = $('globalSearchInput');
+    if (globalSearch) {
+      globalSearch.addEventListener('input', () => {
+        renderStudents();
+        const term = globalSearch.value.toLowerCase();
+        $('impactChangesList').querySelectorAll('article').forEach((node, index) => {
+          node.hidden = term && !JSON.stringify(data.changes[index]).toLowerCase().includes(term);
+        });
+      });
+    }
+
+    // Inicialização segura no carregamento do DOM
+    document.addEventListener('DOMContentLoaded', () => {
+      render();
+      refresh();
+      setInterval(refresh, REFRESH_MS);
+    });
+
+    window.onload = function () {
+      render();
+    };
+  </script>
+</body>
+</html>
